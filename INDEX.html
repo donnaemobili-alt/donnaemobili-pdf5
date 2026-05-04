@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF #5 — Reset Habitación por Habitación · Donna e Mobili</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Epilogue:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    #root { width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState } = React;
+
+const TEAL = "#1C5F5A";
+const GOLD = "#C9A07A";
+const CREAM = "#FAF7F2";
+const TORTORA = "#A89B8C";
+const TEAL_DARK = "#163f3c";
+const WARM_WHITE = "#F5F0E8";
+
+const pages = [
+  "COVER",
+  "QUERIDA LECTORA",
+  "PROBLEMA",
+  "MOTIVACIONAL",
+  "PLAN 8 DÍAS",
+];
+
+// Paper texture
+const PaperTexture = ({ opacity = 0.03 }) => (
+  <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+    <defs>
+      <filter id="paper">
+        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </defs>
+    <rect width="100%" height="100%" filter="url(#paper)" opacity={opacity} />
+  </svg>
+);
+
+// Italian arch
+const Arch = ({ x, y, width, height, fill, opacity = 1 }) => (
+  <g transform={`translate(${x},${y})`} opacity={opacity}>
+    <rect x="0" y={height * 0.35} width={width} height={height * 0.65} fill={fill} />
+    <ellipse cx={width / 2} cy={height * 0.35} rx={width / 2} ry={height * 0.35} fill={fill} />
+  </g>
+);
+
+// ★ THE CHAIR-8 LOGO — SVG recreation
+const ChairLogo = ({ size = 60, color = TEAL, shadowOpacity = 0.08, style = {} }) => (
+  <svg width={size} height={size * 1.35} viewBox="0 0 100 135" style={style}>
+    {/* Shadow under legs */}
+    <ellipse cx="50" cy="128" rx="22" ry="4" fill={color} opacity={shadowOpacity} />
+    {/* Top circle (head of 8) */}
+    <ellipse cx="50" cy="28" rx="18" ry="19" fill="none" stroke={color} strokeWidth="4.5" />
+    {/* Bottom circle (seat of 8) */}
+    <ellipse cx="50" cy="62" rx="22" ry="20" fill="none" stroke={color} strokeWidth="4.5" />
+    {/* Left front leg */}
+    <line x1="32" y1="75" x2="28" y2="125" stroke={color} strokeWidth="4" strokeLinecap="round" />
+    {/* Right front leg */}
+    <line x1="68" y1="75" x2="72" y2="125" stroke={color} strokeWidth="4" strokeLinecap="round" />
+    {/* Left back leg */}
+    <line x1="40" y1="78" x2="38" y2="122" stroke={color} strokeWidth="3.5" strokeLinecap="round" opacity="0.6" />
+    {/* Right back leg */}
+    <line x1="60" y1="78" x2="62" y2="122" stroke={color} strokeWidth="3.5" strokeLinecap="round" opacity="0.6" />
+  </svg>
+);
+
+// Tiny chair for watermarks
+const ChairWatermark = ({ size = 30, color = TEAL, opacity = 0.04, style = {} }) => (
+  <div style={{ opacity, ...style }}>
+    <ChairLogo size={size} color={color} shadowOpacity={0} />
+  </div>
+);
+
+
+// ═══════════════════════════════════════
+// COVER
+// ═══════════════════════════════════════
+function CoverPage() {
+  return (
+    <div style={{ width: "100%", height: "100%", position: "relative", overflow: "hidden", background: TEAL_DARK }}>
+      <PaperTexture opacity={0.025} />
+
+      <div style={{
+        position: "absolute", inset: 0,
+        background: "radial-gradient(ellipse at 70% 75%, rgba(196,116,90,0.1) 0%, transparent 50%), radial-gradient(ellipse at 30% 20%, rgba(28,95,90,0.4) 0%, transparent 60%)",
+      }} />
+
+      {/* Decorative arch right */}
+      <svg style={{ position: "absolute", bottom: 0, right: 20, width: 140, height: 280, opacity: 0.05 }} viewBox="0 0 140 280">
+        <Arch x={0} y={0} width={140} height={280} fill={CREAM} />
+      </svg>
+
+      {/* Top — provenance */}
+      <div style={{ position: "absolute", top: 28, width: "100%", textAlign: "center" }}>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 7, letterSpacing: 5, color: "rgba(201,160,122,0.5)", textTransform: "uppercase",
+        }}>
+          Donna e Mobili · Bergamo, Italia
+        </div>
+      </div>
+
+      {/* Gold hairline */}
+      <div style={{ position: "absolute", top: 48, left: "50%", transform: "translateX(-50%)", width: 40, height: 0.8, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+
+      {/* Series */}
+      <div style={{ position: "absolute", top: 60, width: "100%", textAlign: "center" }}>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 8, letterSpacing: 4,
+          color: GOLD, textTransform: "uppercase",
+        }}>
+          Serie 8×8×8 · Guía N.° 5
+        </div>
+      </div>
+
+      {/* Main title */}
+      <div style={{ position: "absolute", top: "21%", width: "100%", textAlign: "center", padding: "0 20px" }}>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 15, fontWeight: 300, letterSpacing: 6, color: "rgba(250,247,242,0.4)",
+          textTransform: "uppercase", marginBottom: 12,
+        }}>
+          Planificador de
+        </div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 52, fontWeight: 600, color: CREAM, lineHeight: 0.95, letterSpacing: -1,
+        }}>
+          Inicio
+        </div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 52, fontWeight: 600, color: GOLD, lineHeight: 0.95, letterSpacing: -1, fontStyle: "italic",
+        }}>
+          Matutino
+        </div>
+
+        {/* Diamond divider */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "20px 0 14px" }}>
+          <div style={{ width: 40, height: 0.6, background: `linear-gradient(90deg, transparent, ${GOLD})` }} />
+          <div style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
+          <div style={{ width: 40, height: 0.6, background: `linear-gradient(90deg, ${GOLD}, transparent)` }} />
+        </div>
+
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 13, fontStyle: "italic", color: "rgba(250,247,242,0.6)",
+          lineHeight: 1.5, maxWidth: 250, margin: "0 auto",
+        }}>
+          Empezar el día con orden y sin caos.
+          <br />Diseñado con estilo italiano.
+        </div>
+      </div>
+
+      {/* 8×8×8 pills */}
+      <div style={{ position: "absolute", bottom: "25%", width: "100%", display: "flex", justifyContent: "center", gap: 6 }}>
+        {["8 Problemas", "8 Soluciones", "8 Días"].map((t, i) => (
+          <div key={i} style={{
+            padding: "5px 12px", borderRadius: 20,
+            border: `0.6px solid rgba(201,160,122,0.3)`,
+            fontFamily: "'Epilogue', sans-serif", fontSize: 7.5,
+            letterSpacing: 1.5, color: "rgba(201,160,122,0.7)", textTransform: "uppercase",
+          }}>
+            {t}
+          </div>
+        ))}
+      </div>
+
+      {/* ★ CHAIR LOGO — hero element on cover */}
+      <div style={{
+        position: "absolute", bottom: "8%", width: "100%",
+        display: "flex", justifyContent: "center",
+      }}>
+        <ChairLogo size={38} color={GOLD} shadowOpacity={0.15} />
+      </div>
+
+      {/* Bottom brand */}
+      <div style={{
+        position: "absolute", bottom: 0, width: "100%", padding: "10px 0 14px",
+        borderTop: `0.5px solid rgba(201,160,122,0.15)`, textAlign: "center",
+      }}>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 11, fontStyle: "italic", color: GOLD, marginBottom: 2,
+        }}>
+          el orden que cabe en tu vida.
+        </div>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7,
+          color: "rgba(250,247,242,0.3)", letterSpacing: 2,
+        }}>
+          PARA LAS QUE VIVEN EN CASAS REALES · DONNAEMOBILI.COM
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// ═══════════════════════════════════════
+// QUERIDA LECTORA — with real photo placeholder + chair
+// ═══════════════════════════════════════
+function QueridaPage() {
+  return (
+    <div style={{ width: "100%", height: "100%", background: WARM_WHITE, position: "relative", overflow: "hidden" }}>
+      <PaperTexture opacity={0.035} />
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 80% 30%, rgba(201,160,122,0.08) 0%, transparent 60%)" }} />
+
+      {/* Chair watermark top-right */}
+      <ChairWatermark size={50} color={TEAL} opacity={0.035} style={{ position: "absolute", top: 25, right: 22 }} />
+
+      {/* Gradient top bar */}
+      <div style={{ width: "100%", height: 3, background: `linear-gradient(90deg, ${TEAL}, ${GOLD})` }} />
+
+      <div style={{ padding: "28px 30px 0" }}>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7, letterSpacing: 4,
+          color: TORTORA, textTransform: "uppercase", marginBottom: 20,
+        }}>
+          Carta de Paola
+        </div>
+
+        {/* Big Q */}
+        <div style={{
+          position: "absolute", top: 20, left: -5,
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 180, fontWeight: 300, color: "rgba(28,95,90,0.03)", lineHeight: 1, userSelect: "none",
+        }}>Q</div>
+
+        {/* Tagline */}
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 18, fontWeight: 500, fontStyle: "italic", color: TEAL,
+          lineHeight: 1.35, marginBottom: 6, position: "relative",
+        }}>
+          Una mañana con orden
+          <br />no es un lujo.
+        </div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 18, fontWeight: 500, fontStyle: "italic", color: GOLD,
+          lineHeight: 1.35, marginBottom: 16,
+        }}>
+          Es un comienzo.
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+          <div style={{ width: 30, height: 0.8, background: GOLD }} />
+          <div style={{ width: 3, height: 3, background: GOLD, transform: "rotate(45deg)" }} />
+        </div>
+
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 14, fontWeight: 600, color: TEAL_DARK, marginBottom: 14,
+        }}>
+          Querida lectora,
+        </div>
+
+        {[
+          "Esta guía nació de esas mañanas en que el día empieza antes de que tú estés lista para él. De salir corriendo, de no desayunar, de llegar al mediodía ya cansada.",
+          "Lo que encontrarás aquí no es una rutina perfecta. Es un sistema: ocho problemas reales, ocho soluciones concretas, ocho días para construir una mañana que trabaje para ti.",
+          "Sin madrugar más. Sin hacer más. Solo hacer mejor lo que ya haces.",
+        ].map((p, i) => (
+          <div key={i} style={{
+            fontFamily: "'Epilogue', sans-serif", fontSize: 9.5,
+            lineHeight: 1.75, color: "#3a4a48", marginBottom: 10, fontWeight: 300,
+          }}>{p}</div>
+        ))}
+
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 13, fontStyle: "italic", color: GOLD, marginTop: 14,
+        }}>
+          Con afecto, Paola.
+        </div>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7, letterSpacing: 2,
+          color: TORTORA, marginTop: 4,
+        }}>
+          DALLA LOMBARDIA, CON AMORE
+        </div>
+      </div>
+
+      {/* Photo circle — this is where the REAL PHOTO goes */}
+      <div style={{
+        position: "absolute", bottom: 20, right: 28,
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+      }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: "50%",
+          border: `2px solid ${GOLD}`,
+          background: `linear-gradient(135deg, ${TEAL_DARK}, ${TEAL})`,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          overflow: "hidden",
+        }}>
+          {/* In real PDF: Paola's actual photo here */}
+          <span style={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontSize: 10, color: CREAM, fontStyle: "italic", textAlign: "center", lineHeight: 1.1,
+          }}>foto<br/>Paola</span>
+        </div>
+      </div>
+
+      <div style={{
+        position: "absolute", bottom: 6, left: 30,
+        fontFamily: "'Epilogue', sans-serif", fontSize: 6, color: TORTORA,
+      }}>
+        © Paola Berrini · Donna e Mobili · donnaemobili.com
+      </div>
+    </div>
+  );
+}
+
+
+// ═══════════════════════════════════════
+// PROBLEM PAGE
+// ═══════════════════════════════════════
+function ProblemPage() {
+  return (
+    <div style={{ width: "100%", height: "100%", background: "#FFFFFF", position: "relative", overflow: "hidden" }}>
+      <PaperTexture opacity={0.02} />
+
+      {/* Header */}
+      <div style={{
+        background: TEAL, position: "relative", overflow: "hidden", height: 75,
+      }}>
+        <svg style={{ position: "absolute", right: 10, top: -20, width: 80, height: 95, opacity: 0.08 }} viewBox="0 0 80 95">
+          <Arch x={0} y={0} width={80} height={95} fill={CREAM} />
+        </svg>
+
+        <div style={{ padding: "12px 28px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontSize: 40, fontWeight: 700, color: GOLD, lineHeight: 1,
+          }}>1</div>
+          <div style={{ textAlign: "right" }}>
+            <div style={{
+              fontFamily: "'Epilogue', sans-serif", fontSize: 6.5,
+              letterSpacing: 3, color: "rgba(250,247,242,0.45)", textTransform: "uppercase",
+            }}>Problema 1 de 8</div>
+            <div style={{
+              fontFamily: "'Epilogue', sans-serif", fontSize: 6.5,
+              letterSpacing: 2, color: "rgba(201,160,122,0.6)", textTransform: "uppercase", marginTop: 2,
+            }}>Serie 8×8×8</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Title */}
+      <div style={{ padding: "16px 28px 14px", borderBottom: `0.5px solid rgba(168,155,140,0.2)` }}>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 19, fontWeight: 600, color: TEAL_DARK, lineHeight: 1.2,
+        }}>
+          Te despiertas ya cansada
+        </div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 19, fontWeight: 600, color: TEAL_DARK, lineHeight: 1.2, fontStyle: "italic",
+        }}>
+          antes de empezar
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{ padding: "14px 28px 0", overflow: "hidden" }}>
+        {/* EL PROBLEMA */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 7 }}>
+            <div style={{ width: 16, height: 0.5, background: TEAL }} />
+            <div style={{
+              fontFamily: "'Epilogue', sans-serif", fontSize: 7, fontWeight: 600,
+              letterSpacing: 3, color: TEAL, textTransform: "uppercase",
+            }}>El problema</div>
+          </div>
+          <div style={{
+            fontFamily: "'Epilogue', sans-serif", fontSize: 9, lineHeight: 1.75,
+            color: "#3a4a48", fontWeight: 300, paddingLeft: 24,
+          }}>
+            El problema no siempre es el sueño. A veces es que la noche anterior no cerró bien: platos sin lavar, ropa tirada, lista mental de pendientes. Te acuestas pensando en lo que no hiciste. Y al despertar, el cansancio no es físico — es la carga de una noche que no cerró.
+          </div>
+        </div>
+
+        {/* LA SOLUCIÓN */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 7 }}>
+            <div style={{ width: 16, height: 0.5, background: TEAL }} />
+            <div style={{
+              fontFamily: "'Epilogue', sans-serif", fontSize: 7, fontWeight: 600,
+              letterSpacing: 3, color: TEAL, textTransform: "uppercase",
+            }}>La solución</div>
+          </div>
+          <div style={{ paddingLeft: 24 }}>
+            {[
+              "Dedica 10 minutos antes de dormir a cerrar el día.",
+              "Recoge la cocina: fregadero vacío, encimera limpia.",
+              "Deja la ropa del día siguiente lista y visible.",
+              "Cuando la noche cierra bien, la mañana abre mejor.",
+            ].map((s, i) => (
+              <div key={i} style={{
+                fontFamily: "'Epilogue', sans-serif", fontSize: 9,
+                lineHeight: 1.5, color: "#3a4a48", fontWeight: 300,
+                marginBottom: 3, display: "flex", gap: 8,
+              }}>
+                <span style={{ color: GOLD, fontSize: 10, marginTop: -1 }}>◆</span>
+                <span>{s}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* CASO REAL */}
+        <div style={{
+          background: `linear-gradient(145deg, ${WARM_WHITE}, rgba(201,160,122,0.06))`,
+          borderLeft: `2.5px solid ${GOLD}`, padding: "12px 16px",
+          borderRadius: "0 8px 8px 0", position: "relative",
+        }}>
+          <svg style={{ position: "absolute", top: 8, right: 12, width: 18, height: 30, opacity: 0.06 }} viewBox="0 0 18 30">
+            <Arch x={0} y={0} width={18} height={30} fill={GOLD} />
+          </svg>
+
+          <div style={{
+            fontFamily: "'Epilogue', sans-serif", fontSize: 6.5, fontWeight: 600,
+            letterSpacing: 2.5, color: GOLD, textTransform: "uppercase", marginBottom: 6,
+          }}>
+            Un caso real · Adriana
+          </div>
+          <div style={{
+            fontFamily: "'Cormorant Garamond', Georgia, serif",
+            fontSize: 10.5, fontStyle: "italic", lineHeight: 1.6, color: "#4a5a58",
+          }}>
+            «Llegaba cada mañana agotada sin saber por qué. Hasta que empezó a cerrar la cocina y dejar la ropa lista antes de dormir. En tres días notó que despertaba más tranquila.»
+          </div>
+        </div>
+      </div>
+
+      {/* ★ Small chair logo bottom-left as brand mark */}
+      <div style={{ position: "absolute", bottom: 12, left: 28 }}>
+        <ChairLogo size={14} color={TORTORA} shadowOpacity={0} />
+      </div>
+
+      <div style={{
+        position: "absolute", bottom: 8, left: 52, right: 28,
+        display: "flex", justifyContent: "space-between",
+        borderTop: `0.5px solid rgba(168,155,140,0.15)`, paddingTop: 6,
+      }}>
+        <span style={{ fontFamily: "'Epilogue', sans-serif", fontSize: 6, color: TORTORA }}>
+          © Paola Berrini · Donna e Mobili
+        </span>
+        <span style={{ fontFamily: "'Epilogue', sans-serif", fontSize: 6, color: TORTORA }}>5</span>
+      </div>
+    </div>
+  );
+}
+
+
+// ═══════════════════════════════════════
+// MOTIVACIONAL — Chair logo as hero
+// ═══════════════════════════════════════
+function MotivacionalPage() {
+  return (
+    <div style={{
+      width: "100%", height: "100%", position: "relative", overflow: "hidden",
+      background: TEAL_DARK, display: "flex", flexDirection: "column",
+      justifyContent: "center", alignItems: "center",
+    }}>
+      <PaperTexture opacity={0.02} />
+
+      <div style={{
+        position: "absolute", inset: 0,
+        background: "radial-gradient(ellipse at 50% 50%, rgba(28,95,90,0.5) 0%, transparent 70%), radial-gradient(ellipse at 80% 80%, rgba(196,116,90,0.08) 0%, transparent 40%)",
+      }} />
+
+      {/* Arch motifs */}
+      <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} viewBox="0 0 380 540">
+        <Arch x={140} y={-30} width={100} height={200} fill={CREAM} opacity={0.025} />
+        <Arch x={-20} y={350} width={50} height={100} fill={GOLD} opacity={0.04} />
+        <Arch x={320} y={380} width={40} height={80} fill={GOLD} opacity={0.03} />
+      </svg>
+
+      <div style={{ textAlign: "center", position: "relative", zIndex: 1, padding: "0 36px" }}>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7, letterSpacing: 5,
+          color: "rgba(201,160,122,0.4)", textTransform: "uppercase", marginBottom: 36,
+        }}>
+          Serie 8×8×8 · Donna e Mobili
+        </div>
+
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 32, fontWeight: 400, fontStyle: "italic", color: CREAM, lineHeight: 1.2, marginBottom: 6,
+        }}>Una acción</div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 32, fontWeight: 400, fontStyle: "italic", color: GOLD, lineHeight: 1.2, marginBottom: 6,
+        }}>por día,</div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 32, fontWeight: 400, fontStyle: "italic", color: CREAM, lineHeight: 1.2,
+        }}>sin acumular.</div>
+
+        {/* Diamond */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "28px 0" }}>
+          <div style={{ width: 30, height: 0.5, background: `linear-gradient(90deg, transparent, ${GOLD})` }} />
+          <div style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
+          <div style={{ width: 30, height: 0.5, background: `linear-gradient(90deg, ${GOLD}, transparent)` }} />
+        </div>
+
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 9.5,
+          color: "rgba(250,247,242,0.4)", lineHeight: 1.9, fontWeight: 300,
+        }}>
+          Sin saltarse días. Empieza cuando quieras.
+          <br />Una mañana. Un paso. Ya es suficiente.
+        </div>
+
+        {/* ★ CHAIR LOGO as main visual element */}
+        <div style={{ margin: "32px auto 0", display: "flex", justifyContent: "center" }}>
+          <ChairLogo size={48} color={GOLD} shadowOpacity={0.2} />
+        </div>
+
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7, letterSpacing: 2,
+          color: "rgba(250,247,242,0.2)", marginTop: 12,
+        }}>
+          BERGAMO · ITALIA
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// ═══════════════════════════════════════
+// PLAN 8 DÍAS
+// ═══════════════════════════════════════
+function PlanPage() {
+  const plan = [
+    { n: "1", title: "Cierre nocturno", desc: "Cocina + ropa lista", time: "10 min" },
+    { n: "2", title: "Secuencia fija", desc: "Define tu orden de mañana", time: "10 min" },
+    { n: "3", title: "Sin móvil", desc: "20 minutos sin pantalla", time: "20 min" },
+    { n: "4", title: "Desayuno preparado", desc: "Prepara todo la noche anterior", time: "5 min" },
+    { n: "5", title: "Tiempo propio", desc: "Levántate 15 min antes", time: "15 min" },
+    { n: "6", title: "Intención del día", desc: "Escribe una sola cosa", time: "5 min" },
+    { n: "7", title: "Rutina completa", desc: "Aplica todo junto", time: "30 min" },
+    { n: "8", title: "Revisión", desc: "¿Qué funcionó? ¿Qué ajustar?", time: "10 min" },
+  ];
+
+  return (
+    <div style={{ width: "100%", height: "100%", background: WARM_WHITE, position: "relative", overflow: "hidden" }}>
+      <PaperTexture opacity={0.03} />
+
+      {/* Chair watermark bottom-left */}
+      <ChairWatermark size={50} color={TEAL} opacity={0.03} style={{ position: "absolute", bottom: 30, left: 18 }} />
+
+      <div style={{ width: "100%", height: 3, background: `linear-gradient(90deg, ${TEAL}, ${GOLD})` }} />
+
+      <div style={{ padding: "22px 28px 0" }}>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7, letterSpacing: 4,
+          color: TORTORA, textTransform: "uppercase", marginBottom: 6,
+        }}>Tu plan personal</div>
+
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 22, fontWeight: 600, color: TEAL, marginBottom: 4,
+        }}>
+          Plan de 8 Días
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18 }}>
+          <div style={{ width: 30, height: 0.8, background: GOLD }} />
+          <div style={{ width: 3, height: 3, background: GOLD, transform: "rotate(45deg)" }} />
+        </div>
+
+        {plan.map((item, i) => (
+          <div key={i} style={{
+            display: "flex", alignItems: "center", gap: 12, marginBottom: 2,
+            padding: "7px 0",
+            borderBottom: i < 7 ? `0.5px solid rgba(168,155,140,0.15)` : "none",
+          }}>
+            <div style={{
+              width: 24, height: 24, borderRadius: "50%",
+              background: i === 6 ? TEAL : "transparent",
+              border: `1px solid ${i === 6 ? TEAL : "rgba(28,95,90,0.2)"}`,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: 12, fontWeight: 600,
+              color: i === 6 ? CREAM : TEAL, flexShrink: 0,
+            }}>{item.n}</div>
+
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontFamily: "'Epilogue', sans-serif", fontSize: 9.5, fontWeight: 500, color: TEAL_DARK,
+              }}>{item.title}</div>
+              <div style={{
+                fontFamily: "'Epilogue', sans-serif", fontSize: 8, fontWeight: 300, color: TORTORA,
+              }}>{item.desc}</div>
+            </div>
+
+            <div style={{
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: 11, fontStyle: "italic", color: GOLD, flexShrink: 0,
+            }}>{item.time}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom note */}
+      <div style={{
+        position: "absolute", bottom: 20, left: 28, right: 28,
+        padding: "10px 14px", background: `rgba(28,95,90,0.04)`, borderRadius: 6,
+      }}>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 10, fontStyle: "italic", color: TEAL, textAlign: "center",
+        }}>
+          El día 7 es tu primera rutina completa.
+          <br />El día 8 es para ajustar, no para juzgar.
+        </div>
+      </div>
+
+      <div style={{
+        position: "absolute", bottom: 6, left: 28,
+        fontFamily: "'Epilogue', sans-serif", fontSize: 6, color: TORTORA,
+      }}>
+        © Paola Berrini · Donna e Mobili · donnaemobili.com
+      </div>
+    </div>
+  );
+}
+
+
+const PAGE_COMPONENTS = [CoverPage, QueridaPage, ProblemPage, MotivacionalPage, PlanPage];
+
+function PDFMockupV3() {
+  const [current, setCurrent] = useState(0);
+
+  return (
+    <div style={{
+      minHeight: "100vh", background: "#111",
+      display: "flex", flexDirection: "column", alignItems: "center",
+      padding: "16px 12px",
+    }}>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Epilogue:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
+        rel="stylesheet"
+      />
+
+      <div style={{ textAlign: "center", marginBottom: 14 }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
+          <ChairLogo size={22} color={GOLD} shadowOpacity={0} />
+        </div>
+        <div style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: 14, color: GOLD, fontStyle: "italic", marginBottom: 2,
+        }}>
+          Concept V3 — Made in Italy + Logo Sedia
+        </div>
+        <div style={{
+          fontFamily: "'Epilogue', sans-serif", fontSize: 7,
+          color: "rgba(255,255,255,0.25)", letterSpacing: 3,
+        }}>
+          DONNA E MOBILI · BERGAMO
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: 3, marginBottom: 14, flexWrap: "wrap", justifyContent: "center" }}>
+        {pages.map((name, i) => (
+          <button key={i} onClick={() => setCurrent(i)} style={{
+            padding: "5px 12px", border: "none", borderRadius: 20,
+            background: current === i ? GOLD : "rgba(255,255,255,0.06)",
+            color: current === i ? TEAL_DARK : "rgba(255,255,255,0.4)",
+            fontSize: 8, fontWeight: 500, letterSpacing: 1, cursor: "pointer",
+            fontFamily: "'Epilogue', sans-serif", transition: "all 0.25s",
+          }}>
+            {name}
+          </button>
+        ))}
+      </div>
+
+      <div style={{
+        width: 380, height: 540, borderRadius: 3, overflow: "hidden",
+        boxShadow: "0 25px 80px rgba(0,0,0,0.6), 0 0 0 0.5px rgba(255,255,255,0.04)",
+        position: "relative",
+      }}>
+        {PAGE_COMPONENTS.map((Comp, i) => (
+          <div key={i} style={{
+            position: "absolute", inset: 0,
+            opacity: current === i ? 1 : 0,
+            transition: "opacity 0.5s ease",
+            pointerEvents: current === i ? "auto" : "none",
+          }}>
+            <Comp />
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: 16, marginTop: 14, alignItems: "center" }}>
+        <button onClick={() => setCurrent(p => Math.max(0, p - 1))} disabled={current === 0}
+          style={{
+            width: 34, height: 34, borderRadius: "50%",
+            border: `0.5px solid rgba(255,255,255,0.1)`, background: "transparent",
+            color: current === 0 ? "rgba(255,255,255,0.1)" : GOLD,
+            fontSize: 14, cursor: current === 0 ? "default" : "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>←</button>
+        <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 10, fontFamily: "'Epilogue', sans-serif" }}>
+          {current + 1} / {pages.length}
+        </span>
+        <button onClick={() => setCurrent(p => Math.min(pages.length - 1, p + 1))} disabled={current === pages.length - 1}
+          style={{
+            width: 34, height: 34, borderRadius: "50%",
+            border: `0.5px solid rgba(255,255,255,0.1)`, background: "transparent",
+            color: current === pages.length - 1 ? "rgba(255,255,255,0.1)" : GOLD,
+            fontSize: 14, cursor: current === pages.length - 1 ? "default" : "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>→</button>
+      </div>
+
+      {/* Design notes */}
+      <div style={{
+        marginTop: 16, maxWidth: 380, padding: "12px 16px",
+        background: "rgba(255,255,255,0.03)", borderRadius: 8,
+        border: "0.5px solid rgba(255,255,255,0.05)",
+      }}>
+        <div style={{ fontSize: 7, letterSpacing: 2, color: GOLD, textTransform: "uppercase", marginBottom: 6 }}>
+          Il logo sedia-8 nel sistema
+        </div>
+        <div style={{ fontSize: 9, lineHeight: 1.6, color: "rgba(255,255,255,0.4)", fontFamily: "'Epilogue', sans-serif" }}>
+          {current === 0 && "Il logo sedia-8 in gold è l'elemento hero della cover — sostituisce la foto. È il marchio della collana: 8 = Serie 8×8×8, sedia = Mobili. Nessun competitor ha un simbolo così."}
+          {current === 1 && "Qui resta la FOTO REALE di Paola (indicata come placeholder). È l'unica pagina personale. Il logo sedia appare come watermark sottile in alto a destra — presente ma discreto."}
+          {current === 2 && "Il logo sedia in miniatura nel footer sostituisce il copyright testuale. Diventa firma visiva. Ogni pagina ha l'impronta del brand senza essere invadente."}
+          {current === 3 && "Il logo sedia in gold è il centro visivo — al posto della foto. Con \"BERGAMO · ITALIA\" sotto. È la firma della collana: il libro d'autore, non il prodotto digitale."}
+          {current === 4 && "Il logo sedia come watermark in basso a sinistra. Il sistema è coerente: cover e motivazionale = logo hero, pagine interne = logo discreto. 15 PDF, stessa identità."}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<PDFMockupV3 />);
+  </script>
+</body>
+</html>
